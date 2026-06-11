@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jockey racing design reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Material+Symbols+Outlined&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f6efe2;
+        --green: #123d2f;
+        --gold: #c99a3b;
+        --line: #ded2bd;
+        --surface: #fffaf1;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+        background: var(--cream);
+        color: #1e231f;
+        font-family: Inter, sans-serif;
+      }
+      aside {
+        padding: 24px;
+        background: var(--green);
+        color: #fff8ec;
+      }
+      h1,
+      h2 {
+        font-family: "Playfair Display", Georgia, serif;
+      }
+      main {
+        padding: 32px;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 32px;
+      }
+      .mark,
+      button {
+        border-radius: 8px;
+        background: var(--gold);
+        color: #1e1707;
+      }
+      .mark {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 800;
+      }
+      nav {
+        display: grid;
+        gap: 8px;
+      }
+      nav a {
+        color: #fff8ec;
+        text-decoration: none;
+        padding: 11px 12px;
+        border-radius: 8px;
+      }
+      nav a:first-child {
+        background: rgba(255, 248, 236, 0.12);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .card,
+      table {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .card {
+        padding: 18px;
+      }
+      table {
+        width: 100%;
+        margin-top: 22px;
+        border-collapse: collapse;
+        overflow: hidden;
+      }
+      th,
+      td {
+        padding: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--green);
+        text-align: left;
+        background: #f3e7d3;
+      }
+      button {
+        border: 0;
+        padding: 10px 14px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <div class="mark">JR</div>
+        <div>
+          <strong>Jockey racing</strong>
+          <div>Race intelligence</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#">Главная</a>
+        <a href="#">Скачки</a>
+        <a href="#">Лошади</a>
+        <a href="#">Жокеи</a>
+        <a href="#">Владельцы</a>
+        <a href="#">Результаты</a>
+        <a href="#">Отчёты</a>
+      </nav>
+    </aside>
+    <main>
+      <p>Информационная система</p>
+      <h1>Jockey racing</h1>
+      <section class="cards">
+        <div class="card"><strong>4</strong><br />Завершённые скачки</div>
+        <div class="card"><strong>1</strong><br />Запланированные</div>
+        <div class="card"><strong>5</strong><br />Активные лошади</div>
+        <div class="card"><strong>5</strong><br />Активные жокеи</div>
+      </section>
+      <table>
+        <thead>
+          <tr>
+            <th>Скачка</th>
+            <th>Лошадь</th>
+            <th>Жокей</th>
+            <th>Место</th>
+            <th><button>Добавить</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Весенний кубок</td>
+            <td>Гром</td>
+            <td>Смирнов Павел</td>
+            <td>1</td>
+            <td>Завершена</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

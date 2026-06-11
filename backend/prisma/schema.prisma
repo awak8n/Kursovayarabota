@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OwnerType {
+  person
+  organization
+
+  @@map("owner_type")
+}
+
+enum UserRole {
+  admin
+  operator
+  owner
+  viewer
+
+  @@map("user_role")
+}
+
+enum RaceStatus {
+  planned
+  completed
+  cancelled
+
+  @@map("race_status")
+}
+
+model Owner {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(255)
+  type      OwnerType @default(person)
+  email     String?   @db.VarChar(255)
+  phone     String?   @db.VarChar(50)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  horses    Horse[]
+  users     User[]
+
+  @@map("owners")
+}
+
+model Horse {
+  id             Int       @id @default(autoincrement())
+  nickname       String    @db.VarChar(255)
+  color          String    @db.VarChar(100)
+  age            Int
+
+  birthPlace     String?   @map("birth_place") @db.VarChar(255)
+  stableLocation String?   @map("stable_location") @db.VarChar(255)
+
+  ownerId        Int       @map("owner_id")
+  owner          Owner     @relation(fields: [ownerId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  isActive       Boolean   @default(true) @map("is_active")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  raceResults    RaceResult[]
+
+  @@index([ownerId], map: "idx_horses_owner_id")
+  @@index([isActive], map: "idx_horses_is_active")
+  @@map("horses")
+}
+
+model Jockey {
+  id          Int      @id @default(autoincrement())
+  fullName    String   @map("full_name") @db.VarChar(255)
+  age         Int
+
+  isActive    Boolean  @default(true) @map("is_active")
+
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  raceResults RaceResult[]
+
+  @@map("jockeys")
+}
+
+model Race {
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(255)
+  hippodrome  String     @db.VarChar(255)
+
+  raceDate    DateTime   @map("race_date") @db.Date
+  raceTime    DateTime   @map("race_time") @db.Time(6)
+
+  prizeAmount Decimal    @default(0) @map("prize_amount") @db.Decimal(12, 2)
+  status      RaceStatus @default(planned)
+
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  results     RaceResult[]
+
+  @@index([raceDate], map: "idx_races_date")
+  @@index([hippodrome], map: "idx_races_hippodrome")
+  @@index([status], map: "idx_races_status")
+  @@map("races")
+}
+
+model RaceResult {
+  raceId   Int @map("race_id")
+  horseId  Int @map("horse_id")
+  jockeyId Int @map("jockey_id")
+
+  place    Int
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  race   Race   @relation(fields: [raceId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  horse  Horse  @relation(fields: [horseId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  jockey Jockey @relation(fields: [jockeyId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@id([raceId, horseId], map: "pk_race_results")
+
+  @@unique([raceId, jockeyId], map: "race_results_unique_jockey_per_race")
+  @@unique([raceId, place], map: "race_results_unique_place_per_race")
+
+  @@index([raceId], map: "idx_race_results_race_id")
+  @@index([horseId], map: "idx_race_results_horse_id")
+  @@index([jockeyId], map: "idx_race_results_jockey_id")
+  @@index([place], map: "idx_race_results_place")
+
+  @@map("race_results")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(100)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+
+  role         UserRole @default(viewer)
+
+  ownerId      Int?     @map("owner_id")
+  owner        Owner?   @relation(fields: [ownerId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  isActive     Boolean  @default(true) @map("is_active")
+
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  auditLogs    AuditLog[]
+
+  @@index([role], map: "idx_users_role")
+  @@index([ownerId], map: "idx_users_owner_id")
+  @@map("users")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+
+  userId     Int?     @map("user_id")
+  user       User?    @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   Int?     @map("entity_id")
+
+  details    Json?
+
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([userId], map: "idx_audit_logs_user_id")
+  @@index([entityType, entityId], map: "idx_audit_logs_entity")
+  @@map("audit_logs")
+}
